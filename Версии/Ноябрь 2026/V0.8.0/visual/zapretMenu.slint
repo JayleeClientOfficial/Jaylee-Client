@@ -1,0 +1,61 @@
+import { ZapretButtons } from "zapretButtons.slint";
+import { ThemePalette } from "toolTheme.slint";
+
+export component ZapretMenu inherits Rectangle {
+    in property <ThemePalette> theme;
+    callback strategy-selected(int);
+    callback launch-clicked();
+    callback cmd-admin-clicked();
+    callback search-clicked();
+    in property <int> selected-strategy: 0;
+    in property <bool> is-running: false;
+    background: transparent;
+
+    ZapretButtons {
+        x: 0px;
+        y: 8px;
+        width: 100%;
+        height: parent.height - 8px;
+        theme: root.theme;
+        selected-strategy: root.selected-strategy;
+        is-running: root.is-running;
+        strategy-selected(strategy) => {
+            root.strategy-selected(root.selected-strategy == strategy ? 0 : strategy);
+        }
+        launch-clicked => {
+            root.launch-clicked();
+        }
+        search-clicked => {
+            root.search-clicked();
+        }
+    }
+
+    Rectangle {
+        x: root.width - 64px;
+        y: root.height - 67px;
+        width: 52px;
+        height: 52px;
+        border-radius: 8px;
+        background: cmd-admin-area.has-hover ? root.theme.surface_hover : root.theme.inactive;
+        border-width: 1px;
+        border-color: root.theme.border;
+
+        Text {
+            text: ">_";
+            color: root.theme.foreground;
+            font-size: 34px;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        cmd-admin-area := TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {
+                root.cmd-admin-clicked();
+            }
+        }
+    }
+}

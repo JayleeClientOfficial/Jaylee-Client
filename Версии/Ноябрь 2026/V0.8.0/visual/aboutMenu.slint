@@ -1,0 +1,207 @@
+import { ThemePalette } from "toolTheme.slint";
+
+component AboutMenuTab inherits Rectangle {
+    in property <ThemePalette> theme;
+    in property <string> label;
+    in property <bool> is-selected: false;
+    callback clicked();
+
+    height: 34px;
+    border-radius: 7px;
+    background: root.is-selected || tab-area.has-hover
+        ? root.theme.accent
+        : root.theme.surface;
+    animate background { duration: 140ms; easing: ease-in-out; }
+
+    Text {
+        text: root.label;
+        color: root.is-selected || tab-area.has-hover
+            ? #ffffff
+            : root.theme.foreground;
+        font-family: "Segoe UI";
+        font-size: 13px;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        width: 100%;
+        height: 100%;
+        animate color { duration: 140ms; easing: ease-in-out; }
+    }
+
+    tab-area := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component AboutMenu inherits Rectangle {
+    in property <ThemePalette> theme;
+    in-out property <int> selected-menu: 0;
+    in property <int> transition-from-menu: 0;
+    in property <float> transition-progress: 1.0;
+    callback menu-selected(int, int);
+
+    property <[string]> menu-items: ["О программе", "Версия", "Соц Сети"];
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    HorizontalLayout {
+        x: 8px;
+        y: 8px;
+        width: parent.width - 16px;
+        height: 34px;
+        spacing: 6px;
+
+        for item[index] in root.menu-items: AboutMenuTab {
+            width: (root.width - 28px) / 3;
+            theme: root.theme;
+            label: item;
+            is-selected: root.selected-menu == index;
+            clicked => {
+                root.menu-selected(root.selected-menu, index);
+            }
+        }
+    }
+
+    Rectangle {
+        x: 0px;
+        y: 50px;
+        width: root.width;
+        height: root.height - 50px;
+        clip: true;
+
+        Rectangle {
+            x: (0px - root.width * root.transition-from-menu)
+                * (1.0 - root.transition-progress)
+                + (0px - root.width * root.selected-menu) * root.transition-progress;
+            y: 0px;
+            width: root.width * 3;
+            height: parent.height;
+            background: transparent;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: root.width;
+                height: parent.height;
+                background: transparent;
+
+                Text {
+                    x: 16px;
+                    y: 0px;
+                    width: root.width - 32px;
+                    height: parent.height - 24px;
+                    text: "Jaylee Client (ex-Zamok Client) — проект, созданный для интеграции поддержки оригинального Zapret, TgWsProxy от автора Flowseal и Bol-van.";
+                    color: root.theme.foreground;
+                    font-family: "Segoe UI";
+                    font-size: 15px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    x: 10px;
+                    y: parent.height - 22px;
+                    width: root.width - 20px;
+                    height: 16px;
+                    text: "By 15KeepKeep and Exvelinty Team";
+                    color: root.theme.foreground;
+                    font-family: "Segoe UI";
+                    font-size: 10px;
+                    horizontal-alignment: left;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                x: root.width;
+                y: 0px;
+                width: root.width;
+                height: parent.height;
+                background: transparent;
+
+                Text {
+                    x: 16px;
+                    y: 0px;
+                    width: root.width - 32px;
+                    height: parent.height;
+                    text: "Version - Jaylee Client V0.8.0\nBuild - Open-Beta";
+                    color: root.theme.foreground;
+                    font-family: "Segoe UI";
+                    font-size: 15px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                x: root.width * 2;
+                y: 0px;
+                width: root.width;
+                height: parent.height;
+                background: transparent;
+
+                VerticalLayout {
+                    x: 16px;
+                    y: 8px;
+                    width: root.width - 32px;
+                    height: parent.height - 16px;
+                    spacing: 8px;
+
+                    StyledText {
+                        text: @markdown("Telegram - [Мы в telegram](https://t.me/Jaylee_Client)");
+                        default-color: root.theme.foreground;
+                        link-color: root.theme.accent;
+                        default-font-family: "Segoe UI";
+                        default-font-size: 12px;
+                        vertical-alignment: center;
+                        link-clicked(link) => {
+                            Platform.open-url(link);
+                        }
+                    }
+
+                    StyledText {
+                        text: @markdown("DonationAlerts - [поддержать проект](https://dalink.to/jaylee_client)");
+                        default-color: root.theme.foreground;
+                        link-color: root.theme.accent;
+                        default-font-family: "Segoe UI";
+                        default-font-size: 12px;
+                        vertical-alignment: center;
+                        link-clicked(link) => {
+                            Platform.open-url(link);
+                        }
+                    }
+
+                    StyledText {
+                        text: @markdown("Flowseal - [Официальный аккаунт сборщика](https://github.com/Flowseal)");
+                        default-color: root.theme.foreground;
+                        link-color: root.theme.accent;
+                        default-font-family: "Segoe UI";
+                        default-font-size: 12px;
+                        vertical-alignment: center;
+                        link-clicked(link) => {
+                            Platform.open-url(link);
+                        }
+                    }
+
+                    StyledText {
+                        text: @markdown("Bol-van - [Официальный аккаунт разработчика программы](https://github.com/bol-van)");
+                        default-color: root.theme.foreground;
+                        link-color: root.theme.accent;
+                        default-font-family: "Segoe UI";
+                        default-font-size: 12px;
+                        vertical-alignment: center;
+                        link-clicked(link) => {
+                            Platform.open-url(link);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

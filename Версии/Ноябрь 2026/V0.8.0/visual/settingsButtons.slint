@@ -1,0 +1,34 @@
+import { ThemePalette } from "toolTheme.slint";
+
+export component SettingsButtons inherits Rectangle {
+    in property <ThemePalette> theme;
+    in property <bool> is-enabled: false;
+    in property <string> button-text: "Автозагрузка программы";
+    callback clicked();
+
+    width: 200px;
+    height: 36px;
+    border-radius: 8px;
+    background: autorun-area.has-hover ? root.theme.surface_hover : root.theme.background;
+    border-width: 2px;
+    border-color: root.is-enabled ? root.theme.accent : root.theme.border;
+
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.button-text;
+        font-family: "Segoe UI";
+        font-size: 14px;
+        color: root.theme.foreground;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    autorun-area := TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => {
+            root.clicked();
+        }
+    }
+}

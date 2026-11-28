@@ -1,0 +1,49 @@
+import { AboutMenu } from "aboutMenu.slint";
+import { ThemePalette } from "toolTheme.slint";
+
+export component AboutWindow inherits Window {
+    in-out property <int> selected-menu: 0;
+    in-out property <int> tab-animation-from: 0;
+    in-out property <float> tab-animation-progress: 1.0;
+    callback menu-selected(int, int);
+    in-out property <ThemePalette> theme: {
+        background: #1b1b1b,
+        panel: #202020,
+        surface: #2b2b2b,
+        surface_hover: #383838,
+        foreground: #f5f5f5,
+        separator: #2b2d31,
+        border: #686868,
+        inactive: #242424,
+        accent: #0078d4,
+    };
+
+    title: "Информация о программе";
+    preferred-width: 360px;
+    preferred-height: 220px;
+    min-width: 360px;
+    max-width: 360px;
+    min-height: 220px;
+    max-height: 220px;
+    maximized: false;
+    full-screen: false;
+    background: root.theme.background;
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: root.theme.background;
+
+        AboutMenu {
+            width: 100%;
+            height: 100%;
+            theme: root.theme;
+            selected-menu: root.selected-menu;
+            transition-from-menu: root.tab-animation-from;
+            transition-progress: root.tab-animation-progress;
+            menu-selected(from, to) => {
+                root.menu-selected(from, to);
+            }
+        }
+    }
+}

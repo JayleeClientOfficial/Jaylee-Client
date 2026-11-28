@@ -1,0 +1,171 @@
+import { ThemePalette } from "toolTheme.slint";
+
+component StrategyButton inherits Rectangle {
+    in property <ThemePalette> theme;
+    in property <string> label;
+    in property <bool> is-selected: false;
+    callback clicked();
+
+    width: 112px;
+    height: 40px;
+    border-radius: 7px;
+    background: strategy-area.has-hover || root.is-selected
+        ? root.theme.accent
+        : root.theme.surface;
+    animate background { duration: 140ms; easing: ease-in-out; }
+
+    Text {
+        text: root.label;
+        color: root.is-selected || strategy-area.has-hover
+            ? #ffffff
+            : root.theme.foreground;
+        font-size: 13px;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        width: 100%;
+        height: 100%;
+        animate color { duration: 140ms; easing: ease-in-out; }
+    }
+
+    strategy-area := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component MainButtons inherits Rectangle {
+    in property <ThemePalette> theme;
+    callback strategy-selected(int);
+    callback service-batch-clicked();
+    callback launch-clicked();
+    in property <bool> is-running: false;
+    in property <int> selected-strategy: 0;
+
+    property <[string]> strategies: [
+        "Стратегия 1", "Стратегия 2", "Стратегия 3",
+        "Стратегия 4", "Стратегия 5", "Стратегия 6",
+        "Стратегия 7", "Стратегия 8", "Стратегия 9",
+        "Стратегия 10", "Стратегия 11", "Стратегия 12",
+        "Стратегия 13"
+    ];
+
+    GridLayout {
+        x: 8px;
+        y: 8px;
+        spacing: 8px;
+
+        Row {
+            for strategy[index] in root.strategies: StrategyButton {
+                theme: root.theme;
+                label: strategy;
+                is-selected: root.selected-strategy == index + 1;
+                row: mod(index, 3);
+                col: index / 3;
+                clicked => {
+                    root.strategy-selected(root.selected-strategy == index + 1
+                        ? 0
+                        : index + 1);
+                }
+            }
+        }
+
+        for tls-strategy in 3: StrategyButton {
+            theme: root.theme;
+            label: "Стратегия TLS " + (tls-strategy + 1);
+            is-selected: root.selected-strategy == tls-strategy + 14;
+            row: 3;
+            col: tls-strategy;
+            clicked => {
+                root.strategy-selected(root.selected-strategy == tls-strategy + 14
+                    ? 0
+                    : tls-strategy + 14);
+            }
+        }
+    }
+
+    StrategyButton {
+        x: 8px;
+        y: 200px;
+        width: 160px;
+        theme: root.theme;
+        label: "Стратегия Standard";
+        is-selected: root.selected-strategy == 18;
+        clicked => {
+            root.strategy-selected(root.selected-strategy == 18 ? 0 : 18);
+        }
+    }
+
+    StrategyButton {
+        x: 8px;
+        y: 248px;
+        width: 160px;
+        theme: root.theme;
+        label: "Стратегия EXP";
+        is-selected: root.selected-strategy == 17;
+        clicked => {
+            root.strategy-selected(root.selected-strategy == 17 ? 0 : 17);
+        }
+    }
+
+    Rectangle {
+        x: (root.width - 190px) / 2;
+        y: root.height - 68px;
+        width: 190px;
+        height: 50px;
+        border-radius: 8px;
+        background: launch-area.has-hover ? root.theme.surface_hover : root.theme.background;
+        border-width: 2px;
+        border-color: root.is-running ? #c45a5a : #4b9660;
+
+        Text {
+            text: root.is-running ? "Остановить" : "Запустить";
+            color: root.theme.foreground;
+            font-size: 16px;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        launch-area := TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {
+                root.launch-clicked();
+            }
+        }
+
+    }
+
+    Rectangle {
+        x: root.width - 64px;
+        y: root.height - 67px;
+        width: 52px;
+        height: 52px;
+        border-radius: 8px;
+        background: service-area.has-hover ? root.theme.surface_hover : root.theme.inactive;
+        border-width: 1px;
+        border-color: root.theme.border;
+
+        Text {
+            text: ">_";
+            color: root.theme.foreground;
+            font-size: 34px;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        service-area := TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {
+                root.service-batch-clicked();
+            }
+        }
+    }
+}

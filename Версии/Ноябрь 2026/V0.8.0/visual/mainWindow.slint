@@ -1,0 +1,210 @@
+import { LateralMenu } from "lateralMenu.slint";
+import { SizeInterfaceController } from "sizeInterfaceController.slint";
+import { SwapModule } from "swapModule.slint";
+import { AboutMenu } from "aboutMenu.slint";
+import { ThemePalette } from "toolTheme.slint";
+
+export component MainWindow inherits Window {
+    in-out property <ThemePalette> theme: {
+        background: #1b1b1b,
+        panel: #202020,
+        surface: #2b2b2b,
+        surface_hover: #383838,
+        foreground: #f5f5f5,
+        separator: #2b2d31,
+        border: #686868,
+        inactive: #242424,
+        accent: #0078d4,
+    };
+    in-out property <bool> aero-enabled: false;
+    in-out property <bool> transparency-enabled: false;
+    property <ThemePalette> aero-theme: {
+        background: #dcecf8,
+        panel: #c7deef,
+        surface: #e9f4fb,
+        surface_hover: #d4e9f7,
+        foreground: #16324a,
+        separator: #8eafc8,
+        border: #7299b6,
+        inactive: #b7d1e4,
+        accent: #2879a8,
+    };
+    property <ThemePalette> active-theme: root.aero-enabled ? root.aero-theme : root.theme;
+    callback settings-clicked();
+    callback lists-clicked();
+    callback about-clicked();
+    callback menu-selected(int);
+    callback about-menu-selected(int, int);
+    callback zapret-strategy-selected(int);
+    callback zapret-launch-clicked();
+    callback main-strategy-selected(int);
+    callback main-launch-clicked();
+    callback service-batch-clicked();
+    callback cmd-admin-clicked();
+    callback search-clicked();
+    in-out property <bool> main-bypass-running: false;
+    in-out property <int> selected-menu: 0;
+    in-out property <int> menu-animation-from: 0;
+    in-out property <float> menu-animation-progress: 1.0;
+    in-out property <int> selected-main-strategy: 0;
+    in-out property <int> selected-zapret-strategy: 0;
+    in-out property <bool> about-open: false;
+    in-out property <int> about-selected-menu: 0;
+    in-out property <int> about-transition-from: 0;
+    in-out property <float> about-transition-progress: 1.0;
+    title: "Jaylee Client";
+    preferred-width: 800px;
+    preferred-height: 400px;
+    min-width: 800px;
+    max-width: 800px;
+    min-height: 400px;
+    max-height: 400px;
+    maximized: false;
+    full-screen: false;
+    background: root.active-theme.background;
+
+    size-controller := SizeInterfaceController { }
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        transform-scale: size-controller.scale-factor;
+
+        LateralMenu {
+            x: 0px;
+            y: 0px;
+            height: parent.height;
+            theme: root.active-theme;
+            selected-menu: root.selected-menu;
+            menu-selected(menu) => {
+                root.selected-menu = menu;
+                root.menu-selected(menu);
+            }
+            settings-clicked => {
+                root.settings-clicked();
+            }
+            lists-clicked => {
+                root.lists-clicked();
+            }
+            about-clicked => {
+                root.about-clicked();
+            }
+        }
+
+        SwapModule {
+            x: 180px;
+            y: 0px;
+            width: parent.width - 180px;
+            height: parent.height;
+            theme: root.active-theme;
+            current-menu: root.selected-menu;
+            transition-from-menu: root.menu-animation-from;
+            transition-progress: root.menu-animation-progress;
+            selected-main-strategy: root.selected-main-strategy;
+            selected-zapret-strategy: root.selected-zapret-strategy;
+            main-bypass-running: root.main-bypass-running;
+            zapret-strategy-selected(strategy) => {
+                root.zapret-strategy-selected(strategy);
+            }
+            main-strategy-selected(strategy) => {
+                root.main-strategy-selected(strategy);
+            }
+            zapret-launch-clicked => {
+                root.zapret-launch-clicked();
+            }
+            main-launch-clicked => {
+                root.main-launch-clicked();
+            }
+            service-batch-clicked => {
+                root.service-batch-clicked();
+            }
+            cmd-admin-clicked => {
+                root.cmd-admin-clicked();
+            }
+            search-clicked => {
+                root.search-clicked();
+            }
+        }
+
+        if root.about-open: Rectangle {
+            width: parent.width;
+            height: parent.height;
+            background: root.active-theme.background;
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    root.about-open = false;
+                }
+            }
+
+            Rectangle {
+                x: (parent.width - 400px) / 2;
+                y: (parent.height - 300px) / 2;
+                width: 400px;
+                height: 300px;
+                border-radius: 10px;
+                border-width: 1px;
+                border-color: root.active-theme.border;
+                background: root.active-theme.panel;
+
+                Text {
+                    x: 16px;
+                    y: 8px;
+                    width: parent.width - 64px;
+                    height: 34px;
+                    text: "Информация о программе";
+                    color: root.active-theme.foreground;
+                    font-family: "Segoe UI";
+                    font-size: 15px;
+                    vertical-alignment: center;
+                }
+
+                Rectangle {
+                    x: parent.width - 42px;
+                    y: 8px;
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 6px;
+                    background: close-area.has-hover
+                        ? root.active-theme.surface_hover
+                        : root.active-theme.surface;
+
+                    Text {
+                        text: "X";
+                        color: root.active-theme.foreground;
+                        font-family: "Segoe UI";
+                        font-size: 14px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        width: 100%;
+                        height: 100%;
+                    }
+
+                    close-area := TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => {
+                            root.about-open = false;
+                        }
+                    }
+                }
+
+                AboutMenu {
+                    x: 20px;
+                    y: 54px;
+                    width: 360px;
+                    height: 220px;
+                    theme: root.active-theme;
+                    selected-menu: root.about-selected-menu;
+                    transition-from-menu: root.about-transition-from;
+                    transition-progress: root.about-transition-progress;
+                    menu-selected(from, to) => {
+                        root.about-menu-selected(from, to);
+                    }
+                }
+            }
+        }
+    }
+}

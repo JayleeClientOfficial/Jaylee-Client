@@ -1,0 +1,172 @@
+import { ThemePalette } from "toolTheme.slint";
+
+export component LateralButtons inherits Rectangle {
+    in property <ThemePalette> theme;
+    callback settings-clicked();
+    callback lists-clicked();
+    callback about-clicked();
+    callback menu-selected(int);
+    in-out property <int> selected-menu: 0;
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    VerticalLayout {
+        x: 12px;
+        y: 18px;
+        width: parent.width - 24px;
+        spacing: 12px;
+
+        button-main := Rectangle {
+            height: 42px;
+            border-radius: 9px;
+            background: root.selected-menu == 0 || main-area.has-hover
+                ? root.theme.accent
+                : root.theme.surface;
+
+            Text {
+                text: "MainMenu";
+                color: root.selected-menu == 0 || main-area.has-hover
+                    ? #ffffff
+                    : root.theme.foreground;
+                font-size: 14px;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+            }
+
+            main-area := TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    root.menu-selected(0);
+                }
+            }
+        }
+
+        button-zapret := Rectangle {
+            height: 42px;
+            border-radius: 9px;
+            background: root.selected-menu == 1 || zapret-area.has-hover
+                ? root.theme.accent
+                : root.theme.surface;
+
+            Text {
+                text: "Zapret";
+                color: root.selected-menu == 1 || zapret-area.has-hover
+                    ? #ffffff
+                    : root.theme.foreground;
+                font-size: 14px;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+            }
+
+            zapret-area := TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    root.menu-selected(1);
+                }
+            }
+        }
+
+    }
+
+    Rectangle {
+        x: parent.width / 2 - 66px;
+        y: parent.height - 58px;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: root.theme.inactive;
+        border-width: 1px;
+        border-color: root.theme.border;
+
+        Text {
+            text: "\u{E946}";
+            font-family: "Segoe MDL2 Assets";
+            font-size: 18px;
+            color: root.theme.foreground;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {
+                root.about-clicked();
+            }
+        }
+    }
+
+    Rectangle {
+        x: parent.width / 2 - 18px;
+        y: parent.height - 58px;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: root.theme.inactive;
+        border-width: 1px;
+        border-color: root.theme.border;
+
+        Text {
+            text: "\u{E713}";
+            font-family: "Segoe MDL2 Assets";
+            font-size: 18px;
+            color: root.theme.foreground;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {
+                root.settings-clicked();
+            }
+        }
+    }
+
+    Rectangle {
+        x: parent.width / 2 + 30px;
+        y: parent.height - 58px;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: root.theme.inactive;
+        border-width: 1px;
+        border-color: root.theme.border;
+
+        Text {
+            text: "\u{E77F}";
+            font-family: "Segoe MDL2 Assets";
+            font-size: 18px;
+            color: root.theme.foreground;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {
+                root.lists-clicked();
+            }
+        }
+    }
+}

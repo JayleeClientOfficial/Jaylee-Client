@@ -1,0 +1,66 @@
+import { ListsButtons } from "listsButtons.slint";
+import { SizeInterfaceController } from "sizeInterfaceController.slint";
+import { ThemePalette } from "toolTheme.slint";
+
+export component ListsWindow inherits Window {
+    callback global-domains-clicked();
+    callback google-domains-clicked();
+    callback excluded-domains-clicked();
+
+    in-out property <ThemePalette> theme: {
+        background: #1b1b1b,
+        panel: #202020,
+        surface: #2b2b2b,
+        surface_hover: #383838,
+        foreground: #f5f5f5,
+        separator: #2b2d31,
+        border: #686868,
+        inactive: #242424,
+        accent: #0078d4,
+    };
+    in-out property <bool> aero-enabled: false;
+    property <ThemePalette> aero-theme: {
+        background: #dcecf8,
+        panel: #c7deef,
+        surface: #e9f4fb,
+        surface_hover: #d4e9f7,
+        foreground: #16324a,
+        separator: #8eafc8,
+        border: #7299b6,
+        inactive: #b7d1e4,
+        accent: #2879a8,
+    };
+    property <ThemePalette> active-theme: root.aero-enabled ? root.aero-theme : root.theme;
+    title: "Домены";
+    width: 360px;
+    height: 250px;
+    background: root.active-theme.background;
+
+    size-controller := SizeInterfaceController { }
+
+    VerticalLayout {
+        transform-scale: size-controller.scale-factor;
+        padding: 20px;
+        spacing: 16px;
+
+        Rectangle {
+            background: root.active-theme.panel;
+            border-radius: 8px;
+
+            ListsButtons {
+                width: parent.width;
+                height: parent.height;
+                theme: root.active-theme;
+                global-domains-clicked => {
+                    root.global-domains-clicked();
+                }
+                google-domains-clicked => {
+                    root.google-domains-clicked();
+                }
+                excluded-domains-clicked => {
+                    root.excluded-domains-clicked();
+                }
+            }
+        }
+    }
+}

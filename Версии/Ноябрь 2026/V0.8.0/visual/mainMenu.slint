@@ -1,0 +1,30 @@
+import { MainButtons } from "mainButtons.slint";
+import { ThemePalette } from "toolTheme.slint";
+
+export component MainMenu inherits Rectangle {
+    in property <ThemePalette> theme;
+    callback strategy-selected(int);
+    callback service-batch-clicked();
+    callback launch-clicked();
+    in property <bool> is-running: false;
+    in property <int> selected-strategy: 0;
+
+    background: transparent;
+
+    MainButtons {
+        width: 100%;
+        height: 100%;
+        theme: root.theme;
+        is-running: root.is-running;
+        selected-strategy: root.selected-strategy;
+        strategy-selected(strategy) => {
+            root.strategy-selected(strategy);
+        }
+        service-batch-clicked => {
+            root.service-batch-clicked();
+        }
+        launch-clicked => {
+            root.launch-clicked();
+        }
+    }
+}

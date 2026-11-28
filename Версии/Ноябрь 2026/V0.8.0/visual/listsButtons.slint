@@ -1,0 +1,83 @@
+import { ThemePalette } from "toolTheme.slint";
+
+component DomainListButton inherits Rectangle {
+    in property <ThemePalette> theme;
+    in property <string> label;
+    callback clicked();
+
+    width: 260px;
+    height: 42px;
+    border-radius: 8px;
+    background: button-area.has-hover ? root.theme.surface_hover : root.theme.surface;
+    border-width: 1px;
+    border-color: root.theme.border;
+
+    Text {
+        text: root.label;
+        color: root.theme.foreground;
+        font-family: "Segoe UI";
+        font-size: 14px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 100%;
+        height: 100%;
+    }
+
+    button-area := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component ListsButtons inherits Rectangle {
+    in property <ThemePalette> theme;
+    callback global-domains-clicked();
+    callback google-domains-clicked();
+    callback excluded-domains-clicked();
+
+    background: transparent;
+
+    VerticalLayout {
+        alignment: start;
+        cross-axis-alignment: center;
+        padding-top: 20px;
+        spacing: 8px;
+
+        Text {
+            text: "Основное:";
+            color: root.theme.foreground;
+            font-family: "Segoe UI";
+            font-size: 20px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+        }
+
+        DomainListButton {
+            theme: root.theme;
+            label: "Глобальные домены";
+            clicked => {
+                root.global-domains-clicked();
+            }
+        }
+
+        DomainListButton {
+            theme: root.theme;
+            label: "Домены Гугл";
+            clicked => {
+                root.google-domains-clicked();
+            }
+        }
+
+        DomainListButton {
+            theme: root.theme;
+            label: "Домены исключения";
+            clicked => {
+                root.excluded-domains-clicked();
+            }
+        }
+    }
+}

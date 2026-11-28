@@ -1,0 +1,67 @@
+import { MainMenu } from "mainMenu.slint";
+import { ThemePalette } from "toolTheme.slint";
+import { ZapretMenu } from "zapretMenu.slint";
+
+export component SwapModule inherits Rectangle {
+    in property <ThemePalette> theme;
+    in property <int> current-menu: 0;
+    in property <int> transition-from-menu: 0;
+    in property <float> transition-progress: 1.0;
+    in property <int> selected-main-strategy: 0;
+    in property <int> selected-zapret-strategy: 0;
+    callback zapret-strategy-selected(int);
+    callback main-strategy-selected(int);
+    callback service-batch-clicked();
+    callback main-launch-clicked();
+    callback zapret-launch-clicked();
+    callback cmd-admin-clicked();
+    callback search-clicked();
+    in property <bool> main-bypass-running: false;
+
+    clip: true;
+
+    MainMenu {
+        x: 0px;
+        y: (root.transition-from-menu == 0 ? 0px : -root.height)
+            * (1.0 - root.transition-progress)
+            + (root.current-menu == 0 ? 0px : -root.height) * root.transition-progress;
+        width: root.width;
+        height: root.height;
+        theme: root.theme;
+        is-running: root.main-bypass-running;
+        selected-strategy: root.selected-main-strategy;
+        strategy-selected(strategy) => {
+            root.main-strategy-selected(strategy);
+        }
+        service-batch-clicked => {
+            root.service-batch-clicked();
+        }
+        launch-clicked => {
+            root.main-launch-clicked();
+        }
+    }
+
+    ZapretMenu {
+        x: 0px;
+        y: (root.transition-from-menu == 1 ? 0px : root.height)
+            * (1.0 - root.transition-progress)
+            + (root.current-menu == 1 ? 0px : root.height) * root.transition-progress;
+        width: root.width;
+        height: root.height;
+        theme: root.theme;
+        selected-strategy: root.selected-zapret-strategy;
+        is-running: root.main-bypass-running;
+        strategy-selected(strategy) => {
+            root.zapret-strategy-selected(strategy);
+        }
+        launch-clicked => {
+            root.zapret-launch-clicked();
+        }
+        cmd-admin-clicked => {
+            root.cmd-admin-clicked();
+        }
+        search-clicked => {
+            root.search-clicked();
+        }
+    }
+}

@@ -1,0 +1,54 @@
+import { LateralButtons } from "lateralButtons.slint";
+import { ThemePalette } from "toolTheme.slint";
+
+export component LateralMenu inherits Rectangle {
+    in property <ThemePalette> theme;
+    callback settings-clicked();
+    callback lists-clicked();
+    callback about-clicked();
+    callback menu-selected(int);
+    in property <int> selected-menu: 0;
+
+    width: 180px;
+    height: 100%;
+    background: root.theme.background;
+
+    Rectangle {
+        x: parent.width - 1px;
+        y: 0px;
+        width: 1px;
+        height: parent.height;
+        border-radius: 1px;
+        background: root.theme.separator;
+    }
+
+    Rectangle {
+        x: 0px;
+        y: parent.height - 82px;
+        width: parent.width - 1px;
+        height: 1px;
+        border-radius: 1px;
+        background: root.theme.separator;
+    }
+
+    LateralButtons {
+        x: 0px;
+        y: 0px;
+        width: parent.width - 1px;
+        height: parent.height;
+        theme: root.theme;
+        selected-menu: root.selected-menu;
+        menu-selected(menu) => {
+            root.menu-selected(menu);
+        }
+        settings-clicked => {
+            root.settings-clicked();
+        }
+        lists-clicked => {
+            root.lists-clicked();
+        }
+        about-clicked => {
+            root.about-clicked();
+        }
+    }
+}
